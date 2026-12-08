@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polo 小球对战 · 武器球竞技场</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">POLO</span>
+        <div class="brand-text">
+          <h1>小球竞技场</h1>
+          <p>68 位角色 · 物理碰撞 · 武器拼刀 · 自动成长对决</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="segmented" id="gravityToggle" title="切换物理重力模式">
+          <button data-val="gravity" class="active">重力弹跳</button>
+          <button data-val="zerog">零重力弹射</button>
+        </div>
+
+        <div class="segmented" id="speedToggle" title="调整战斗倍速">
+          <button data-val="0.5">0.5x</button>
+          <button data-val="1" class="active">1x</button>
+          <button data-val="1.5">1.5x</button>
+          <button data-val="2">2x</button>
+        </div>
+
+        <button class="icon-btn" id="soundBtn" title="开关音效">🔊 音效</button>
+        <button class="icon-btn" id="historyBtn" title="查看胜率与战绩">🏆 战绩</button>
+      </div>
+    </header>
+
+    <!-- 主舞台 -->
+    <main class="main-layout">
+      <!-- 左侧：红方/蓝方选球面板 (P1) -->
+      <aside class="side-panel" id="panelP1">
+        <div class="side-header p1">
+          <div class="side-title">
+            <span class="dot p1"></span>
+            <span>左方选手 · P1</span>
+          </div>
+          <button class="mini-btn" id="randomP1">🎲 随机</button>
+        </div>
+
+        <div class="selected-preview" id="previewP1"></div>
+        <div class="category-tabs" id="tabsP1"></div>
+        <div class="ball-grid" id="gridP1"></div>
+      </aside>
+
+      <!-- 中央：竞技场 + HUD -->
+      <section class="arena-column">
+        <!-- 对战 HUD -->
+        <div class="battle-hud">
+          <div class="fighter-hud left" id="hudP1">
+            <div class="fighter-hud-top">
+              <span class="fighter-name" id="hudName1">利剑球</span>
+              <span class="fighter-hp-text" id="hudHpText1">100 / 100</span>
+            </div>
+            <div class="hp-bar-track">
+              <div class="hp-bar-lag" id="hudHpLag1"></div>
+              <div class="hp-bar-fill p1" id="hudHpFill1"></div>
+            </div>
+            <div class="fighter-stat-pill" id="hudStat1">伤害 10 · 命中成长</div>
+          </div>
+
+          <div class="vs-center">
+            <div class="timer-badge" id="timerDisplay">00:00</div>
+            <div class="sudden-death-tag" id="sdTag">🔥 缩圈死斗</div>
+          </div>
+
+          <div class="fighter-hud right" id="hudP2">
+            <div class="fighter-hud-top">
+              <span class="fighter-hp-text" id="hudHpText2">100 / 100</span>
+              <span class="fighter-name" id="hudName2">长矛球</span>
+            </div>
+            <div class="hp-bar-track">
+              <div class="hp-bar-lag" id="hudHpLag2"></div>
+              <div class="hp-bar-fill p2" id="hudHpFill2"></div>
+            </div>
+            <div class="fighter-stat-pill" id="hudStat2">长度 100% · 越刺越长</div>
+          </div>
+        </div>
+
+        <!-- 画布容器 -->
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="arenaCanvas" width="960" height="960"></canvas>
+
+          <!-- 胜利/待机浮层 -->
+          <div class="stage-overlay" id="stageOverlay">
+            <div class="overlay-card" id="overlayCard">
+              <div class="overlay-icon" id="overlayIcon">⚔️</div>
+              <h2 id="overlayTitle">准备开战</h2>
+              <p id="overlayDesc">左右各选一颗小球（简约球 / Meme / MC方块 / 2026热梗 / 经典游戏），点击开始自动对决</p>
+              <div class="overlay-stats" id="overlayStats" style="display:none;"></div>
+              <div class="overlay-actions">
+                <button class="primary-btn" id="overlayStartBtn">⚔️ 开始对战</button>
+                <button class="secondary-btn" id="overlayRandomBtn">🎲 随机对决</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 真人快打风格 VS 开场对决画面 -->
+          <div class="vs-intro-overlay" id="vsIntroOverlay" title="点击跳过开场">
+            <div class="vs-side vs-left" id="vsLeft">
+              <div class="vs-side-tag">PLAYER 1 · 左方</div>
+              <div class="vs-portrait-wrap p1" id="vsPortrait1"></div>
+              <div class="vs-fighter-name" id="vsName1">耄耋哈气猫</div>
+              <div class="vs-fighter-role" id="vsRole1">热梗·狂抓</div>
+              <div class="vs-tagline" id="vsTag1">“哈——！！谁敢碰我？！”</div>
+            </div>
+
+            <div class="vs-side vs-right" id="vsRight">
+              <div class="vs-side-tag">PLAYER 2 · 右方</div>
+              <div class="vs-portrait-wrap p2" id="vsPortrait2"></div>
+              <div class="vs-fighter-name" id="vsName2">MC 草方块</div>
+              <div class="vs-fighter-role" id="vsRole2">MC·钻石剑</div>
+              <div class="vs-tagline" id="vsTag2">“要致富，先撸树，再附魔！”</div>
+            </div>
+
+            <div class="vs-emblem" id="vsEmblem">VS</div>
+            <div class="vs-fight-banner" id="vsFightBanner">FIGHT!</div>
+            <div class="vs-skip-hint">点击任意处跳过</div>
+          </div>
+        </div>
+
+        <!-- 底部操作条 -->
+        <div class="arena-toolbar">
+          <button class="primary-btn" id="fightBtn">⚔️ 开始对战</button>
+          <button class="secondary-btn" id="backSelectBtn" style="display:none;">👥 换人选球</button>
+          <button class="secondary-btn" id="pauseBtn" disabled>⏸ 暂停</button>
+          <button class="secondary-btn" id="randomBothBtn">🎲 双随机</button>
+          <button class="secondary-btn" id="swapBtn">⇄ 互换</button>
+          <label class="toggle-chip" title="35秒后竞技场边界逐渐收缩，避免僵局">
+            <input type="checkbox" id="sdCheckbox" checked />
+            <span>缩圈死斗</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 右侧：P2 选球面板 -->
+      <aside class="side-panel" id="panelP2">
+        <div class="side-header p2">
+          <div class="side-title">
+            <span class="dot p2"></span>
+            <span>右方选手 · P2</span>
+          </div>
+          <button class="mini-btn" id="randomP2">🎲 随机</button>
+        </div>
+
+        <div class="selected-preview" id="previewP2"></div>
+        <div class="category-tabs" id="tabsP2"></div>
+        <div class="ball-grid" id="gridP2"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 战绩弹窗 -->
+  <div class="modal-backdrop" id="historyModal" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🏆 竞技场战绩与胜率榜</h3>
+        <button class="icon-btn" id="closeHistoryBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="history-section">
+          <h4>球种胜率排行</h4>
+          <div class="leaderboard-list" id="leaderboardList"></div>
+        </div>
+        <div class="history-section">
+          <h4>最近对局</h4>
+          <div class="recent-list" id="recentList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn danger" id="clearHistoryBtn">清空战绩</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="customImgInput" accept="image/*" style="display:none;" />
+
+  <script src="audio.js"></script>
+  <script src="avatars.js"></script>
+  <script src="balls.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
